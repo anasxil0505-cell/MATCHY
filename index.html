@@ -163,17 +163,31 @@ $('findNearbyVenues').onclick=async()=>{
  try{
   const loc=await getDeviceLocation(city),rad=30000;
   const query='[out:json][timeout:25];(nwr(around:'+rad+','+loc.lat+','+loc.lng+')["leisure"="pitch"];nwr(around:'+rad+','+loc.lat+','+loc.lng+')["sport"~"soccer|football",i];nwr(around:'+rad+','+loc.lat+','+loc.lng+')["leisure"="sports_centre"];);out center tags 100;';
-  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
+  const endpoints=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.nchc.org.tw/api/interpreter'];
   let payload=null,lastError=null;
   for(const endpoint of endpoints){
-   try{
-    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),22000);
-    let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(query),signal:controller.signal})}finally{clearTimeout(timer)}
-    if(!response.ok)throw new Error('HTTP '+response.status);
-    payload=await response.json();break;
-   }catch(err){lastError=err}
+   // Safari/iOS may report a generic "Load failed" for blocked or preflighted POST requests.
+   // Try the simple GET form first, then POST as a compatibility fallback.
+   for(const method of ['GET','POST']){
+    try{
+     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),35000);
+     let response;
+     try{
+      const options={method,mode:'cors',cache:'no-store',signal:controller.signal};
+      let url=endpoint;
+      if(method==='GET')url+='?data='+encodeURIComponent(query);
+      else{options.headers={'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'};options.body='data='+encodeURIComponent(query)}
+      response=await fetch(url,options);
+     }finally{clearTimeout(timer)}
+     if(!response.ok)throw new Error('HTTP '+response.status);
+     const data=await response.json();
+     if(!Array.isArray(data.elements))throw new Error('استجابة غير صالحة من خدمة الملاعب');
+     payload=data;break;
+    }catch(err){lastError=err}
+   }
+   if(payload)break;
   }
-  if(!payload)throw new Error('تعذر الاتصال بخدمات بيانات الملاعب حالياً. '+(lastError?.message||''));
+  if(!payload)throw new Error('تعذر الوصول إلى خوادم OpenStreetMap من هذا الاتصال. '+(lastError?.message||'قد يكون الخادم محجوباً مؤقتاً؛ أعد المحاولة أو بدّل الشبكة.'));
   const raw=(payload.elements||[]).map(el=>{
    const p=el.lat!=null?{lat:el.lat,lon:el.lon}:el.center;if(!p||p.lat==null||p.lon==null)return null;
    const tags=el.tags||{},sport=String(tags.sport||'').toLowerCase(),leisure=String(tags.leisure||'').toLowerCase();
