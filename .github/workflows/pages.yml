@@ -18,6 +18,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate MATCHY page and JavaScript
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          match = re.search(r'<script type="module">([\\s\\S]*?)</script>', html)
+          if not match:
+              raise SystemExit("Missing application module script")
+          required = ["MATCHY", "emailRedirectTo", "Africa/Casablanca", "match_players", "player_locations"]
+          missing = [item for item in required if item not in html]
+          if missing:
+              raise SystemExit("Missing required app features: " + ", ".join(missing))
+          pathlib.Path("/tmp/matchy.mjs").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/matchy.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
