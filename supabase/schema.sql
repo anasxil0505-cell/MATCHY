@@ -102,7 +102,7 @@ with check (
  (select auth.uid())=user_id and exists (
   select 1 from public.matches m where m.id=match_id and m.status='open'
   and (m.match_date+m.match_time) > (now() at time zone 'Africa/Casablanca')
-  and (select count(*) from public.match_players p where p.match_id=m.id)<m.capacity
+  and m.players_count<m.capacity
  )
 );
 drop policy if exists "users leave own memberships" on public.match_players;
@@ -134,6 +134,40 @@ using (share_location=true and private.is_match_host_of_player(user_id));
 drop policy if exists "players and match hosts read cancellation records" on public.player_cancellations;
 create policy "players and match hosts read cancellation records" on public.player_cancellations for select to authenticated
 using (user_id=(select auth.uid()) or exists(select 1 from public.matches m where m.id=player_cancellations.match_id and m.created_by=(select auth.uid())));
+
+create or replace function private.enforce_match_capacity()
+returns trigger language plpgsql security definer set search_path=''
+as $
+declare v_capacity integer; v_count integer; v_status text; v_date date; v_time time;
+begin
+ select capacity,status,match_date,match_time into v_capacity,v_status,v_date,v_time
+ from public.matches where id=new.match_id for update;
+ if not found then raise exception 'المباراة غير موجودة'; end if;
+ if v_status <> 'open' or (v_date+v_time) <= (now() at time zone 'Africa/Casablanca') then
+  raise exception 'هذه المباراة لم تعد متاحة للانضمام';
+ end if;
+ select count(*) into v_count from public.match_players where match_id=new.match_id;
+ if v_count >= v_capacity then raise exception 'اكتملت أماكن المباراة'; end if;
+ return new;
+end;
+$;
+revoke all on function private.enforce_match_capacity() from public,anon,authenticated;
+drop trigger if exists trg_enforce_match_capacity on public.match_players;
+create trigger trg_enforce_match_capacity before insert on public.match_players
+for each row execute function private.enforce_match_capacity();
+
+create or replace function private.increment_match_player_count()
+returns trigger language plpgsql security definer set search_path=''
+as $
+begin
+ update public.matches set players_count=players_count+1 where id=new.match_id;
+ return new;
+end;
+$;
+revoke all on function private.increment_match_player_count() from public,anon,authenticated;
+drop trigger if exists trg_increment_match_player_count on public.match_players;
+create trigger trg_increment_match_player_count after insert on public.match_players
+for each row execute function private.increment_match_player_count();
 
 create or replace function public.record_player_cancellation()
 returns trigger language plpgsql security definer set search_path = ''
