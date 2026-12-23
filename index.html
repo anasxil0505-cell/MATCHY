@@ -18,7 +18,7 @@
 <div id="authModal" class="hidden" style="position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:5"><div class="panel" style="width:min(430px,100%);margin:0"><div style="display:flex;justify-content:space-between"><h2 id="authTitle">تسجيل الدخول</h2><button id="closeAuth" class="tab">✕</button></div><div class="tabs"><button class="tab active" id="loginTab">دخول</button><button class="tab" id="signupTab">حساب جديد</button></div><form id="authForm" class="grid"><div class="field full"><label>البريد الإلكتروني</label><input name="email" type="email" required autocomplete="email"></div><div class="field full"><label>كلمة المرور</label><input name="password" type="password" required minlength="6" autocomplete="current-password"></div><div class="field full"><button class="btn" type="submit" id="authSubmit">دخول</button></div></form><div id="authMsg" class="small"></div><p class="small">يتطلب تسجيل الحساب وربط قاعدة بيانات Supabase لتفعيل الحسابات والمزامنة بين جميع اللاعبين.</p></div></div>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const SUPABASE_URL='YOUR_SUPABASE_URL', SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL='https://wimoihmcthonjkhtlmcw.supabase.co', SUPABASE_ANON_KEY='YOUR_SUPABASE_ANON_KEY';
 const configured=SUPABASE_URL.startsWith('https://')&&SUPABASE_ANON_KEY!=='YOUR_SUPABASE_ANON_KEY';
 const db=configured?createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 let user=null,all=[],mode='login';
