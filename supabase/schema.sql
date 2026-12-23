@@ -26,7 +26,7 @@ create policy "matches readable by everyone" on public.matches for select to ano
 create policy "signed-in users create own matches" on public.matches for insert to authenticated with check (auth.uid()=created_by);
 create policy "creators update own matches" on public.matches for update to authenticated using (auth.uid()=created_by) with check (auth.uid()=created_by);
 create policy "creators delete own matches" on public.matches for delete to authenticated using (auth.uid()=created_by);
-create policy "players list memberships" on public.match_players for select to authenticated using (true);
+create policy "players list memberships" on public.match_players for select to anon, authenticated using (true);
 create policy "users join as themselves" on public.match_players for insert to authenticated with check ((select auth.uid())=user_id and exists(select 1 from public.matches m where m.id=match_id and m.status='open' and m.match_date>=current_date and (select count(*) from public.match_players p where p.match_id=m.id)<m.capacity));
 create policy "users leave own memberships" on public.match_players for delete to authenticated using ((select auth.uid())=user_id);
 create index if not exists matches_date_city_idx on public.matches(match_date,city);
@@ -35,6 +35,6 @@ create index if not exists match_players_match_idx on public.match_players(match
 
 -- Explicit client grants: visitors browse matches only.
 revoke all on table public.matches, public.match_players from anon, authenticated;
-grant select on table public.matches to anon;
+grant select on table public.matches, public.match_players to anon;
 grant select, insert, update, delete on table public.matches to authenticated;
 grant select, insert, delete on table public.match_players to authenticated;
