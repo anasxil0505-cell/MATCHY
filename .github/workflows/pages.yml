@@ -23,7 +23,7 @@ jobs:
           python3 - <<'PY'
           import pathlib, re
           html = pathlib.Path("index.html").read_text(encoding="utf-8")
-          match = re.search(r'<script type="module">([\\s\\S]*?)</script>', html)
+          match = re.search(r'<script type="module">([\s\\S]*?)</script>', html)
           if not match:
               raise SystemExit("Missing application module script")
           required = ["MATCHY", "emailRedirectTo", "Africa/Casablanca", "match_players", "player_locations"]
