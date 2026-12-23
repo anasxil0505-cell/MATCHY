@@ -15,6 +15,7 @@ create table if not exists public.matches (
  created_at timestamptz not null default now(),
  venue_latitude double precision,
  venue_longitude double precision,
+ players_count integer not null default 0 check (players_count >= 0),
  constraint future_match check (match_date >= current_date)
 );
 create table if not exists public.match_players (
@@ -175,6 +176,7 @@ as $$
 begin
  insert into public.player_cancellations(match_id,user_id) values (old.match_id,old.user_id);
  update public.profiles set cancellations_count=cancellations_count+1,updated_at=now() where user_id=old.user_id;
+ update public.matches set players_count=greatest(0,players_count-1) where id=old.match_id;
  return old;
 end;
 $$;
