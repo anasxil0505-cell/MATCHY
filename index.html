@@ -38,6 +38,30 @@
 <div class="field full"><label>البريد الإلكتروني</label><input name="email" type="email" autocomplete="email" required></div><div class="field full"><label>كلمة المرور</label><input name="password" type="password" minlength="6" autocomplete="current-password" required></div>
 <div id="signupFields" class="grid full hidden"><div class="field"><label>الاسم الكامل</label><input name="full_name" maxlength="70"></div><div class="field"><label>رقم الهاتف</label><input name="phone" type="tel" maxlength="25"></div><div class="field"><label>الطول (سم)</label><input name="height_cm" type="number" min="100" max="250" step="1" placeholder="175"></div><div class="field"><label>المستوى</label><select name="football_level"><option>مبتدئ</option><option selected>متوسط</option><option>متقدم</option><option>محترف</option></select></div><div class="field full"><label>المدينة / المنطقة</label><select name="city" id="signupCity"></select></div></div>
 <div class="field full"><button class="btn" type="submit" id="authSubmit">دخول</button></div></form><button type="button" class="btn alt hidden" id="resendConfirm">إعادة إرسال رسالة التأكيد</button><div id="authMsg" aria-live="polite"></div><p class="small">عند إنشاء حساب جديد، سنرسل رابط تأكيد إلى بريدك الإلكتروني. افتح الرابط للعودة إلى MATCHY وتفعيل حسابك.</p></div></div>
+<script>
+/* MATCHY safety fallback: keep navigation usable if the remote module fails. */
+window.MATCHY_READY=false;
+(function(){
+  const byId=id=>document.getElementById(id);
+  function show(name){
+    ['browse','create','mine','profile'].forEach(id=>{const el=byId(id);if(el)el.classList.toggle('hidden',id!==name)});
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  }
+  document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{if(!window.MATCHY_READY)show(b.dataset.tab)}));
+  const browse=byId('heroBrowse'); if(browse)browse.addEventListener('click',()=>{if(!window.MATCHY_READY)show('browse')});
+  const create=byId('heroCreate'); if(create)create.addEventListener('click',()=>{if(!window.MATCHY_READY){show('create');byId('authModal')?.classList.remove('hidden')}});
+  const auth=byId('authBtn'); if(auth)auth.addEventListener('click',()=>{if(!window.MATCHY_READY)byId('authModal')?.classList.remove('hidden')});
+  const close=byId('closeAuth'); if(close)close.addEventListener('click',()=>{if(!window.MATCHY_READY)byId('authModal')?.classList.add('hidden')});
+  function report(reason){
+    if(window.MATCHY_READY)return;
+    const box=byId('globalMessage');
+    if(box)box.innerHTML='<div class="notice error">تعذر تشغيل خدمة الموقع. قد يكون الاتصال بمكتبة تسجيل الدخول أو Supabase محجوباً. أعد تحميل الصفحة أو أرسل هذه الرسالة للدعم: '+String(reason||'خطأ غير معروف').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>';
+  }
+  window.addEventListener('error',e=>report(e.message||'تعذر تحميل JavaScript'));
+  window.addEventListener('unhandledrejection',e=>report(e.reason?.message||e.reason||'فشل الاتصال بالخدمة'));
+  window.addEventListener('load',()=>setTimeout(()=>{if(!window.MATCHY_READY)report('لم يكتمل بدء تشغيل التطبيق')},5000));
+})();
+</script>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://wimoihmcthonjkhtlmcw.supabase.co';
@@ -98,5 +122,6 @@ const params=new URLSearchParams(location.search);if(params.has('error_descripti
 if(location.hash.includes('error=')){const hash=new URLSearchParams(location.hash.slice(1));if(hash.get('error_description'))message('globalMessage','تعذر تأكيد البريد: '+hash.get('error_description'),true)}
 const {data:initial}=await db.auth.getSession();await setSession(initial.session?.user||null);
 db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'){ $('authModal').classList.add('hidden');message('globalMessage','تم تأكيد البريد وتسجيل الدخول بنجاح. مرحباً بك في MATCHY!')}if(event==='SIGNED_OUT')message('globalMessage','تم تسجيل الخروج.');setTimeout(()=>setSession(session?.user||null),0)});
+window.MATCHY_READY=true;
 </script>
 </body></html>
