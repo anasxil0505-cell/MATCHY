@@ -47,9 +47,9 @@ const $=id=>document.getElementById(id);
 const AREAS=['تمارة','عين عتيق','عين العودة','الصخيرات','الهرهورة','تامسنا','سيدي يحيى زعير','المنزه','الرباط','حي الرياض','أكدال','يعقوب المنصور','سلا','القنيطرة','بوزنيقة','المحمدية','الدار البيضاء','طنجة','فاس','مراكش','مكناس','وجدة','أكادير'];
 for(const id of ['cityFilter','createCity','profileCity','signupCity']){for(const area of AREAS){const o=document.createElement('option');o.value=area;o.textContent=area;$(id).append(o)}}
 $('createCity').value='تمارة';$('profileCity').value='تمارة';$('resendConfirm').onclick=async()=>{const email=String($('authForm').elements.email.value||'').trim();if(!email){message('authMsg','اكتب بريدك الإلكتروني أولاً.',true);return}const b=$('resendConfirm');b.disabled=true;try{const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)message('authMsg',authError(error),true);else message('authMsg','تم طلب إرسال رسالة تأكيد جديدة. افحص صندوق الوارد والبريد غير المرغوب فيه.')}catch(err){message('authMsg',authError(err),true)}finally{setTimeout(()=>{b.disabled=false},60000)}};
+let user=null,profile=null,matches=[],myLocation=null,authMode='login',authBusy=false;
 setAuthMode('login');
 $('signupCity').value='تمارة';
-let user=null,profile=null,matches=[],myLocation=null,authMode='login',authBusy=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(id,text,bad=false){$(id).innerHTML='<div class="notice '+(bad?'error':'')+'">'+esc(text)+'</div>'}
 function showTab(name){for(const id of ['browse','create','mine','profile'])$(id).classList.toggle('hidden',id!==name);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='mine')renderMine();if(name==='profile')fillProfile()}
