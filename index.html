@@ -37,7 +37,7 @@
 <div class="modal hidden" id="authModal"><div class="modalbox"><div class="row"><h2 id="authTitle">تسجيل الدخول</h2><button class="tab" id="closeAuth">✕</button></div><div class="tabs"><button class="tab active" id="loginTab">دخول</button><button class="tab" id="signupTab">حساب جديد</button></div><form id="authForm" class="grid">
 <div class="field full"><label>البريد الإلكتروني</label><input name="email" type="email" autocomplete="email" required></div><div class="field full"><label>كلمة المرور</label><input name="password" type="password" minlength="8" autocomplete="current-password" required></div>
 <div id="signupFields" class="grid full hidden"><div class="field"><label>الاسم الكامل</label><input name="full_name" maxlength="70"></div><div class="field"><label>رقم الهاتف</label><input name="phone" type="tel" maxlength="25"></div><div class="field"><label>الطول (سم)</label><input name="height_cm" type="number" min="100" max="250" step="1" placeholder="175"></div><div class="field"><label>المستوى</label><select name="football_level"><option>مبتدئ</option><option selected>متوسط</option><option>متقدم</option><option>محترف</option></select></div><div class="field full"><label>المدينة / المنطقة</label><select name="city" id="signupCity"></select></div></div>
-<div class="field full"><button class="btn" type="submit" id="authSubmit">دخول</button></div></form><div id="authMsg" aria-live="polite"></div><p class="small">عند إنشاء حساب جديد، سنرسل رابط تأكيد إلى بريدك الإلكتروني. افتح الرابط للعودة إلى MATCHY وتفعيل حسابك.</p></div></div>
+<div class="field full"><button class="btn" type="submit" id="authSubmit">دخول</button></div></form><button type="button" class="btn alt hidden" id="resendConfirm">إعادة إرسال رسالة التأكيد</button><div id="authMsg" aria-live="polite"></div><p class="small">عند إنشاء حساب جديد، سنرسل رابط تأكيد إلى بريدك الإلكتروني. افتح الرابط للعودة إلى MATCHY وتفعيل حسابك.</p></div></div>
 <script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://wimoihmcthonjkhtlmcw.supabase.co';
@@ -46,7 +46,9 @@ const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:true,per
 const $=id=>document.getElementById(id);
 const AREAS=['تمارة','عين عتيق','عين العودة','الصخيرات','الهرهورة','تامسنا','سيدي يحيى زعير','المنزه','الرباط','حي الرياض','أكدال','يعقوب المنصور','سلا','القنيطرة','بوزنيقة','المحمدية','الدار البيضاء','طنجة','فاس','مراكش','مكناس','وجدة','أكادير'];
 for(const id of ['cityFilter','createCity','profileCity','signupCity']){for(const area of AREAS){const o=document.createElement('option');o.value=area;o.textContent=area;$(id).append(o)}}
-$('createCity').value='تمارة';$('profileCity').value='تمارة';$('signupCity').value='تمارة';
+$('createCity').value='تمارة';$('profileCity').value='تمارة';$('resendConfirm').onclick=async()=>{const email=String($('authForm').elements.email.value||'').trim();if(!email){message('authMsg','اكتب بريدك الإلكتروني أولاً.',true);return}const b=$('resendConfirm');b.disabled=true;try{const {error}=await db.auth.resend({type:'signup',email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error)message('authMsg',authError(error),true);else message('authMsg','تم طلب إرسال رسالة تأكيد جديدة. افحص صندوق الوارد والبريد غير المرغوب فيه.')}catch(err){message('authMsg',authError(err),true)}finally{setTimeout(()=>{b.disabled=false},60000)}};
+setAuthMode('login');
+$('signupCity').value='تمارة';
 let user=null,profile=null,matches=[],myLocation=null,authMode='login',authBusy=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function message(id,text,bad=false){$(id).innerHTML='<div class="notice '+(bad?'error':'')+'">'+esc(text)+'</div>'}
@@ -55,7 +57,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.datas
 $('heroCreate').onclick=()=>{showTab('create');if(!user)openAuth()};$('heroBrowse').onclick=()=>showTab('browse');
 function openAuth(){ $('authModal').classList.remove('hidden') }$('closeAuth').onclick=()=>$('authModal').classList.add('hidden');
 $('authBtn').onclick=()=>user?logout():openAuth();
-function setAuthMode(mode){authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('signupFields').classList.toggle('hidden',mode!=='signup');$('authTitle').textContent=mode==='login'?'تسجيل الدخول':'إنشاء حساب جديد';$('authSubmit').textContent=mode==='login'?'دخول':'إنشاء الحساب';$('authMsg').innerHTML=''}
+function setAuthMode(mode){authMode=mode;$('loginTab').classList.toggle('active',mode==='login');$('signupTab').classList.toggle('active',mode==='signup');$('signupFields').classList.toggle('hidden',mode!=='signup');$('resendConfirm').classList.toggle('hidden',mode!=='login');$('authTitle').textContent=mode==='login'?'تسجيل الدخول':'إنشاء حساب جديد';$('authSubmit').textContent=mode==='login'?'دخول':'إنشاء الحساب';$('authMsg').innerHTML=''}
 $('loginTab').onclick=()=>setAuthMode('login');$('signupTab').onclick=()=>setAuthMode('signup');
 function updateHeader(){$('userLabel').textContent=profile?.full_name||user?.email||'';$('authBtn').textContent=user?'تسجيل الخروج':'تسجيل الدخول'}
 function localDate(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=Object.fromEntries(p.map(x=>[x.type,x.value]));return v.year+'-'+v.month+'-'+v.day}
