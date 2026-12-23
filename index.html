@@ -16,10 +16,10 @@
 <section class="hero"><div><span class="eyebrow">🏟️ كرة القدم تجمعنا</span><h1>لا تلعب وحدك.<br><span>كوّن فريقك!</span></h1><p>اكتشف مباريات قريبة منك، انضم إلى لاعبين من منطقتك، أو أنشئ مباراة وحدد الملعب والوقت وعدد اللاعبين.</p><div class="actions"><button class="btn" id="heroCreate">＋ أنشئ مباراة</button><button class="btn alt" id="heroBrowse">اكتشف المباريات</button></div></div><div class="pitch">⚽</div></section>
 <nav class="tabs"><button class="tab active" data-tab="browse">المباريات</button><button class="tab" data-tab="create">إنشاء مباراة</button><button class="tab" data-tab="mine">مبارياتي</button><button class="tab" data-tab="profile">ملفي الشخصي</button></nav>
 <section class="panel" id="globalMessage" aria-live="polite"></section>
-<section class="panel" id="browse"><div class="row"><div><h2>مباريات قريبة منك</h2><p class="sub">تظهر المباريات في منطقتك أو ضمن 25 كلم عند توفر موقعك.</p></div><select id="cityFilter" style="max-width:210px"><option value="">كل المناطق</option></select></div><div class="actions"><button type="button" class="btn alt" id="discoverPitches">🏟️ اكتشف ملاعب هذه المدينة القريبة منك</button></div><div id="matchList" class="cards"><div class="empty"><span class="spinner"></span> جارٍ التحميل...</div></div></section>
+<section class="panel" id="browse"><div class="row"><div><h2>مباريات قريبة منك</h2><p class="sub">تظهر المباريات في منطقتك أو ضمن 25 كلم عند توفر موقعك.</p></div><select id="cityFilter" style="max-width:210px"><option value="">كل المناطق</option></select></div><div class="actions"><button type="button" class="btn alt" id="discoverPitches">🏟️ اكتشف ملاعب تمارة بالصور</button></div><div id="matchList" class="cards"><div class="empty"><span class="spinner"></span> جارٍ التحميل...</div></div></section>
 <section class="panel hidden" id="create"><h2>أنشئ مباراة جديدة</h2><p class="sub">أدخل تفاصيل المباراة. ابحث عن ملعب قريب واختره لإضافة اسمه وإحداثياته تلقائياً.</p><form id="createForm" class="grid">
 <div class="field"><label>المدينة / المنطقة</label><select name="city" id="createCity" required></select></div><div class="field"><label>اسم الملعب</label><input name="venue" maxlength="100" placeholder="مثلاً ملعب القرب..." required></div>
-<div class="field full"><button type="button" class="btn alt" id="mapsSearch">📍 ابحث عن الملعب في OpenStreetMap</button><button type="button" class="btn" id="findNearbyVenues">🏟️ اعرض الملاعب القريبة على الخريطة والمسافة</button><div id="venueResults" class="venue-results"></div><p class="small">البحث يعتمد على بيانات OpenStreetMap ولا يحتاج مفتاح Google أو بطاقة بنكية. قد لا تتوفر صورة لكل ملعب.</p></div>
+<div class="field full"><button type="button" class="btn alt" id="mapsSearch">📍 ابحث عن الملعب والاتجاهات في Google Maps</button><button type="button" class="btn" id="findNearbyVenues">🏟️ اعرض صور ملاعب تمارة</button><div id="venueResults" class="venue-results"></div><p class="small">الصور من مصادر منشورة عن ملاعب تمارة. أزرار الاتجاهات تفتح Google Maps مباشرة.</p></div>
 <div class="field"><label>خط العرض (اختياري)</label><input name="lat" type="number" step="any" min="-90" max="90" placeholder="33.91"></div><div class="field"><label>خط الطول (اختياري)</label><input name="lng" type="number" step="any" min="-180" max="180" placeholder="-6.91"></div>
 <div class="field"><label>تاريخ المباراة</label><input name="date" id="matchDate" type="date" required></div><div class="field"><label>وقت المباراة</label><input name="time" type="time" required></div>
 <div class="field"><label>عدد اللاعبين</label><select name="capacity"><option>6</option><option>8</option><option selected>10</option><option>12</option><option>14</option><option>16</option><option>18</option><option>22</option></select></div><div class="field"><label>المستوى</label><select name="level"><option>أي مستوى</option><option>مبتدئ</option><option>متوسط</option><option>متقدم</option></select></div><div class="field full"><label><span style="display:flex;gap:9px;align-items:center"><input type="checkbox" name="training_required"> التدريب قبل المباراة إلزامي على جميع اللاعبين</span></label><span class="small">سيكون موعد التدريب قبل بداية المباراة بساعة واحدة، وسيظهر للاعبين عند الانضمام.</span></div>
@@ -126,133 +126,31 @@ async function showRatings(id){
  target.innerHTML='<div class="match" style="margin-top:12px"><b>قيّم اللاعبين الذين شاركوا معك</b>'+ids.map(pid=>{const p=(pr.data||[]).find(x=>x.user_id===pid),old=done.get(pid);return '<div class="rating-row"><div><b>'+esc(p?.full_name||'لاعب')+'</b><div class="small">'+(old?'تقييمك: <span class="stars">'+('★'.repeat(old)+'☆'.repeat(5-old))+'</span>':'اختر تقييماً')+'</div></div>'+(old?'':'<div style="display:flex;gap:6px"><select id="rating-'+id+'-'+pid+'"><option value="5">5 نجوم</option><option value="4">4 نجوم</option><option value="3">3 نجوم</option><option value="2">نجمتان</option><option value="1">نجمة</option></select><button class="btn" data-submit-rating="'+id+'" data-player="'+pid+'">إرسال</button></div>')+'</div>'}).join('')+'</div>';
  target.querySelectorAll('[data-submit-rating]').forEach(b=>b.onclick=async()=>{const s=$('rating-'+id+'-'+b.dataset.player);b.disabled=true;const {error}=await db.from('player_ratings').insert({match_id:id,rated_by:user.id,rated_user:b.dataset.player,rating:Number(s.value)});if(error){alert(authError(error));b.disabled=false;return}await showRatings(id)});
 }
-const CITY_CENTERS={
-'تمارة':[33.928,-6.906],'عين عتيق':[33.86,-6.95],'عين العودة':[33.81,-6.80],'الصخيرات':[33.85,-7.03],'الهرهورة':[33.94,-6.97],'تامسنا':[33.83,-6.93],'سيدي يحيى زعير':[33.82,-6.82],'المنزه':[33.91,-6.88],'الرباط':[34.0209,-6.8416],'حي الرياض':[33.956,-6.87],'أكدال':[34.005,-6.85],'يعقوب المنصور':[34.025,-6.89],'سلا':[34.053,-6.80],'القنيطرة':[34.261,-6.58],'بوزنيقة':[33.79,-7.16],'المحمدية':[33.69,-7.39],'الدار البيضاء':[33.5731,-7.5898],'طنجة':[35.7595,-5.834],'فاس':[34.0331,-5.0003],'مراكش':[31.6295,-7.9811],'مكناس':[33.8935,-5.5473],'وجدة':[34.6814,-1.9086],'أكادير':[30.4278,-9.5981]};
-function getDeviceLocation(city){return new Promise(resolve=>{
- const center=CITY_CENTERS[city]||CITY_CENTERS['تمارة'];
- const fallback={lat:center[0],lng:center[1],source:'city'};
- if(!navigator.geolocation){resolve(fallback);return}
- navigator.geolocation.getCurrentPosition(p=>{
-  const candidate={lat:p.coords.latitude,lng:p.coords.longitude,source:'gps'};
-  // Do not search in a different city when the user selected a city explicitly.
-  resolve(km(center[0],center[1],candidate.lat,candidate.lng)<=35?candidate:fallback);
- },()=>resolve(fallback),{enableHighAccuracy:true,timeout:8000,maximumAge:120000});
-})}
-async function loadLeaflet(){if(window.L)return;if(!window.matchyLeafletPromise)window.matchyLeafletPromise=new Promise((resolve,reject)=>{
- if(!document.querySelector('link[data-matchy-leaflet]')){const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.dataset.matchyLeaflet='1';document.head.appendChild(css)}
- const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error('تعذر تحميل مكتبة الخريطة. تحقق من اتصال الإنترنت ثم أعد المحاولة.'));document.head.appendChild(script)
-});await window.matchyLeafletPromise}
-function pitchPhoto(tags){const raw=tags?.image||tags?.['image:0']||tags?.wikimedia_commons;if(!raw)return '';if(/^https?:\/\//i.test(raw))return raw;const file=String(raw).replace(/^File:/i,'').replace(/^file:/i,'');return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file)+'?width=700'}
-async function commonsVenuePhoto(name,city){ 
- const queries=[String(name||'')+' '+String(city||'')+' Morocco football',String(name||'')+' football pitch', 'football pitch Morocco'];
- for(const q of queries){
-  try{
-   const u='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=700&format=json&origin=*';
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
-   let r;try{r=await fetch(u,{signal:controller.signal})}finally{clearTimeout(timer)}
-   if(!r.ok)continue;
-   const j=await r.json(),pages=Object.values(j.query?.pages||{}),url=pages[0]?.imageinfo?.[0]?.thumburl||pages[0]?.imageinfo?.[0]?.url||'';
-   if(url)return url;
-  }catch(_){}
- }
- return '';
-}
-$('findNearbyVenues').onclick=async()=>{
+const TEMARA_PITCHES=[
+ {name:'الملعب البلدي لتمارة',address:'حي الأندلس، شارع رقم 7',rating:'3.6/5',image:'https://i1.hesport.com/wp-content/uploads/2025/10/temara.jpg',source:'صورة منشورة في هسبورت عن الملعب البلدي',query:'Stade municipal de Témara'},
+ {name:'ملعب القرب الفردوس',address:'حي الفردوس، تمارة',image:'https://www.communetemara.ma/sites/default/files/2024-10/1000041603%20%281%29.jpg',source:'صورة من الموقع الرسمي لجماعة تمارة، أكتوبر 2024',query:'ملعب القرب الفردوس تمارة'},
+ {name:'ملاعب القرب الوفاق',address:'حي الوفاق، أمام المحكمة الابتدائية',image:'https://img.youtube.com/vi/0gdF2X7M0B8/hqdefault.jpg',source:'لقطة مصغرة من فيديو افتتاح ملعب القرب الوفاق بتمارة',query:'ملاعب القرب الوفاق تمارة'},
+ {name:'ملاعب القرب بحي النصر',address:'شارع سعد بن أبي وقاص، حي النصر',rating:'4.4/5',image:'https://temaracity.com/docs/mag2%20commune%20temara.pdf',source:'صورة أرشيفية لملاعب القرب بتمارة؛ ليست صورة مؤكدة لهذا الملعب',query:'ملاعب القرب بحي النصر تمارة'},
+ {name:'Dynamo Foot',address:'طريق P4016، تمارة',rating:'4.5/5',image:'https://img.youtube.com/vi/ds07_m13HWc/hqdefault.jpg',source:'لقطة من فيديو ملاعب القرب الجديدة بتمارة؛ الموقع الدقيق للصورة غير مؤكد',query:'Dynamo Foot Temara'},
+ {name:'Terrain de Football – مرس الخير',address:'منطقة مرس الخير، تمارة',rating:'4.2/5',image:'https://temaracity.com/docs/mag2%20commune%20temara.pdf',source:'صورة أرشيفية لملاعب القرب بتمارة؛ ليست صورة مؤكدة لهذا الملعب',query:'Terrain de Football Mers El Kheir Temara'}
+];
+function googleMapsSearch(query){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query+' Temara Morocco')}
+function showTemaraPitches(){
  const box=$('venueResults'),city=$('createCity').value;
- box.innerHTML='<div class="notice"><span class="spinner"></span> جارٍ تجهيز قائمة الملاعب...</div>';
- // Curated Temara directory based on public municipal and local venue listings.
- // OpenStreetMap search links are free and require no API key.
- if(city==='تمارة'){
-  const venues=[
-   {name:'الملعب البلدي لتمارة',address:'حي الأندلس، شارع رقم 7',lat:33.935833,lng:-6.931111},
-   {name:'ملاعب القرب بحي النصر',address:'شارع سعد بن أبي وقاص، حي النصر',rating:'4.4/5'},
-   {name:'ملعب القرب الوفاق',address:'حي الوفاق، تمارة',rating:'3.4/5'},
-   {name:'ملعب القرب الفردوس',address:'حي الفردوس، تمارة',rating:'3.1/5',image:'https://www.communetemara.ma/sites/default/files/2024-10/1000041603%20%281%29.jpg'},
-
-   {name:'ملعب عين الحلوف',address:'طريق المنزه، عين الحلوف'},
-   {name:'Dynamo Foot',address:'طريق P4016، تمارة',rating:'4.5/5'},
-   {name:'Terrain de Football – مرس الخير',address:'منطقة مرس الخير، تمارة'},
-   {name:'ملعب القرب الأندلس',address:'حي الأندلس، تمارة'}
-  ];
-  box.innerHTML='<div class="small" style="margin:8px 0 14px">دليل ملاعب تمارة. اختر ملعباً لإضافته إلى المباراة، أو افتح موقعه مجاناً على الخريطة.</div>'+venues.map((p,i)=>{
-   const url=p.lat?'https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lng+'#map=18/'+p.lat+'/'+p.lng:'https://www.openstreetmap.org/search?query='+encodeURIComponent(p.name+' '+p.address+' Temara Morocco');
-   return '<article class="venue-card">'+(p.image?'<img src="'+p.image+'" alt="صورة ملعب القرب الفردوس من موقع جماعة تمارة" loading="lazy" style="width:100%;height:145px;object-fit:cover">':'<div class="venue-placeholder" style="height:100px;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#153526,#254d34)">⚽</div>')+'<div class="venue-card-body"><h3>'+esc(p.name)+'</h3><span class="small">'+esc(p.address)+'</span>'+(p.rating?'<span class="small">★ '+esc(p.rating)+' · تقييم منشور في دليل الأماكن</span>':'')+'<div class="actions"><button class="btn" data-static-pick="'+i+'">اختر هذا الملعب</button><a class="btn alt" target="_blank" rel="noopener" href="'+url+'">عرض الموقع مجاناً</a></div></div></article>';
-  }).join('');
-  box.querySelectorAll('[data-static-pick]').forEach(b=>b.onclick=()=>{const p=venues[Number(b.dataset.staticPick)];$('createForm').elements.venue.value=p.name;$('createForm').elements.lat.value=p.lat||'';$('createForm').elements.lng.value=p.lng||'';message('createMsg','تم اختيار '+p.name+'. أكمل تفاصيل المباراة.');$('createForm').elements.venue.scrollIntoView({behavior:'smooth',block:'center'})});
+ if(city!=='تمارة'){
+  box.innerHTML='<div class="notice">الدليل المصوّر المتحقق منه متوفر حالياً لمدينة تمارة. يمكنك فتح بحث Google Maps للمدينة المختارة.</div><a class="btn alt" target="_blank" rel="noopener" href="'+googleMapsSearch('football pitches '+city)+'">افتح ملاعب '+esc(city)+' في Google Maps</a>';
   return;
  }
- try{
-  const loc=await getDeviceLocation(city),rad=30000;
-  const query='[out:json][timeout:25];(nwr(around:'+rad+','+loc.lat+','+loc.lng+')["leisure"="pitch"];nwr(around:'+rad+','+loc.lat+','+loc.lng+')["sport"~"soccer|football",i];nwr(around:'+rad+','+loc.lat+','+loc.lng+')["leisure"="sports_centre"];);out center tags 100;';
-  const endpoints=[
-   'https://overpass-api.de/api/interpreter',
-   'https://overpass.kumi.systems/api/interpreter',
-   'https://overpass.private.coffee/api/interpreter',
-   'https://overpass.nchc.org.tw/api/interpreter',
-   'https://api.allorigins.win/raw?url=',
-   'https://proxy.cors.dev/?url='
-  ];
-  let payload=null,lastError=null;
-  for(const endpoint of endpoints){
-   const isProxy=endpoint.includes('allorigins')||endpoint.includes('corsproxy');
-   // Public Overpass instances are tried directly first. If iOS blocks their
-   // cross-origin response, retry through a CORS-readable raw-response proxy.
-   for(const method of ['GET']){
-    try{
-     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),isProxy?12000:9000);
-     let response;
-     try{
-      const options={method,mode:'cors',cache:'no-store',signal:controller.signal};
-      let url=endpoint;
-      if(isProxy){
-       const target='https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query);
-       url=endpoint+encodeURIComponent(target);
-      }else if(method==='GET')url+='?data='+encodeURIComponent(query);
-      else{options.headers={'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'};options.body='data='+encodeURIComponent(query)}
-      response=await fetch(url,options);
-     }finally{clearTimeout(timer)}
-     if(!response.ok)throw new Error('HTTP '+response.status);
-     const data=await response.json();
-     if(!Array.isArray(data.elements))throw new Error('استجابة غير صالحة من خدمة الملاعب');
-     payload=data;break;
-    }catch(err){lastError=err}
-   }
-   if(payload)break;
-  }
-  if(!payload)throw new Error('تعذر الوصول إلى خوادم OpenStreetMap من هذا الاتصال. '+(lastError?.message||'قد يكون الخادم محجوباً مؤقتاً؛ أعد المحاولة أو بدّل الشبكة.'));
-  const raw=(payload.elements||[]).map(el=>{
-   const p=el.lat!=null?{lat:el.lat,lon:el.lon}:el.center;if(!p||p.lat==null||p.lon==null)return null;
-   const tags=el.tags||{},sport=String(tags.sport||'').toLowerCase(),leisure=String(tags.leisure||'').toLowerCase();
-   if(sport&&!/soccer|football|multi/.test(sport)&&leisure!=='pitch'&&leisure!=='sports_centre')return null;
-   const name=tags.name||tags['name:ar']||tags['name:en']||'ملعب كرة قدم';
-   return{id:el.type+'/'+el.id,name,tags,lat:Number(p.lat),lon:Number(p.lon)};
-  }).filter(Boolean);
-  const list=[...new Map(raw.map(p=>[p.id,p])).values()].map(p=>({...p,d:km(loc.lat,loc.lng,p.lat,p.lon)})).filter(p=>p.d<=rad/1000).sort((a,b)=>a.d-b.d).slice(0,30);
-  if(!list.length){
-   box.innerHTML='<div id="venueMap"></div><div class="empty">لم نعثر على ملاعب مسجلة في OpenStreetMap ضمن 30 كلم من '+esc(city)+'. جرّب مدينة قريبة أو أعد المحاولة لاحقاً.</div>';
-   try{await loadLeaflet();const m=L.map('venueMap').setView([loc.lat,loc.lng],13);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(m);L.marker([loc.lat,loc.lng]).addTo(m).bindPopup('مركز البحث')}catch(_){}
-   return;
-  }
-  // Show the venues immediately; photo lookups must never block the results or map.
-  const placeholder='<div class="venue-placeholder" style="height:145px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#153526,#254d34)">🏟️</div>';
-  box.innerHTML='<div id="venueMap"></div>'+list.map((p,i)=>{
-   const photo=pitchPhoto(p.tags),img=photo?'<img src="'+esc(photo)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.outerHTML=\''+placeholder.replace(/'/g,"\\'")+'\'">':placeholder;
-   const source=loc.source==='gps'?'من موقعك الحالي':'من مركز '+esc(city),url='https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lon+'#map=18/'+p.lat+'/'+p.lon;
-   return '<article class="venue-card" data-venue-id="'+esc(p.id)+'">'+img+'<div class="venue-card-body"><h3>'+esc(p.name)+'</h3><span class="small">'+esc(p.tags['addr:street']||p.tags['addr:suburb']||'ملعب مسجل في OpenStreetMap')+'</span><span class="small">📏 '+p.d.toFixed(1)+' كم تقريباً ('+source+'، مسافة مباشرة)</span><div class="actions"><button class="btn" data-pick-venue="'+i+'">اختر هذا الملعب</button><a class="btn alt" target="_blank" rel="noopener" href="'+url+'">عرض على الخريطة</a></div></div></article>';
-  }).join('');
-  box.querySelectorAll('[data-pick-venue]').forEach(b=>b.onclick=()=>{const p=list[Number(b.dataset.pickVenue)];$('createForm').elements.venue.value=p.name;$('createForm').elements.lat.value=p.lat;$('createForm').elements.lng.value=p.lon;message('createMsg','تم اختيار الملعب وحفظ إحداثياته. أكمل تفاصيل المباراة.');$('createForm').elements.venue.scrollIntoView({behavior:'smooth',block:'center'})});
-  box.querySelectorAll('.venue-card img').forEach(img=>img.onerror=()=>{const holder=document.createElement('div');holder.className='venue-placeholder';holder.style.cssText='height:145px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#153526,#254d34)';holder.textContent='🏟️';img.replaceWith(holder)});
-  // Draw the map independently so a blocked map library does not hide venue cards.
-  try{await loadLeaflet();const map=L.map('venueMap').setView([loc.lat,loc.lng],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);L.marker([loc.lat,loc.lng]).addTo(map).bindPopup(loc.source==='gps'?'موقعك الحالي':'مركز '+esc(city));const markers=list.map(p=>L.marker([p.lat,p.lon]).addTo(map).bindPopup(esc(p.name)+' · '+p.d.toFixed(1)+' كم'));if(markers.length)map.fitBounds(L.featureGroup(markers).getBounds().pad(0.15),{maxZoom:14})}catch(err){const m=$('venueMap');if(m)m.innerHTML='<div class="small" style="padding:12px">تعذر تحميل الخريطة، لكن قائمة الملاعب ظاهرة ويمكنك اختيار أي ملعب.</div>'}
-  // Fill missing photos asynchronously, and keep an explicit generic fallback if Commons has no photo.
-  await Promise.all(list.slice(0,12).map(async p=>{
-   if(pitchPhoto(p.tags))return;
-   const card=box.querySelector('[data-venue-id="'+CSS.escape(p.id)+'"]');if(!card)return;
-   const photo=await commonsVenuePhoto(p.name,city);
-   if(photo&&card.isConnected){const holder=card.querySelector('.venue-placeholder');if(!holder)return;const img=document.createElement('img');img.src=photo;img.alt='صورة توضيحية مرتبطة ببحث '+p.name;img.loading='lazy';img.style.cssText='width:100%;height:145px;object-fit:cover;display:block';img.onerror=()=>{const fallback=document.createElement('div');fallback.className='venue-placeholder';fallback.style.cssText='height:145px;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#153526,#254d34)';fallback.textContent='🏟️';img.replaceWith(fallback)};holder.replaceWith(img)}
-  }));
- }catch(err){box.innerHTML='<div class="notice error">'+esc(err.message||'تعذر البحث عن الملاعب.')+'</div><p class="small">جرّب مرة أخرى. قد تكون خدمات الخرائط العامة مشغولة مؤقتاً.</p>'}
-};
+ box.innerHTML='<div class="small" style="grid-column:1/-1;margin:5px 0 8px">صور حقيقية منشورة عن ملاعب تمارة من مصادر صحفية أو جماعية. الصور الموسومة بالأرشيفية لا نؤكد أنها لنفس الملعب بالضبط.</div>'+TEMARA_PITCHES.map((p,i)=>{
+  const img=p.image.endsWith('.pdf')?'':'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'">';
+  return '<article class="venue-card">'+img+'<div class="venue-placeholder" style="display:'+(img?'none':'grid')+';height:145px;place-items:center;font-size:42px;background:linear-gradient(135deg,#153526,#254d34)">⚽</div><div class="venue-card-body"><h3>'+esc(p.name)+'</h3><span class="small">'+esc(p.address)+'</span>'+(p.rating?'<span class="small">★ '+esc(p.rating)+'</span>':'')+'<span class="small">📷 '+esc(p.source)+'</span><div class="actions"><button class="btn" data-static-pick="'+i+'">اختر هذا الملعب</button><a class="btn alt" target="_blank" rel="noopener" href="'+googleMapsSearch(p.query)+'">الاتجاهات في Google Maps</a></div></div></article>';
+ }).join('');
+ box.querySelectorAll('[data-static-pick]').forEach(b=>b.onclick=()=>{const p=TEMARA_PITCHES[Number(b.dataset.staticPick)];$('createForm').elements.venue.value=p.name;$('createForm').elements.lat.value='';$('createForm').elements.lng.value='';message('createMsg','تم اختيار '+p.name+'. افتح Google Maps للتحقق من الموقع ثم أكمل تفاصيل المباراة.');$('createForm').elements.venue.scrollIntoView({behavior:'smooth',block:'center'})});
+}
+$('findNearbyVenues').onclick=showTemaraPitches;
+$('discoverPitches').onclick=()=>{showTab('create');$('createCity').value=$('cityFilter').value||'تمارة';showTemaraPitches()};
+$('mapsSearch').textContent='📍 ابحث عن الملعب والاتجاهات في Google Maps';
+$('mapsSearch').onclick=()=>{const venue=$('createForm').elements.venue.value.trim();if(!venue)return message('createMsg','اكتب اسم الملعب أولاً.',true);window.open(googleMapsSearch(venue),'_blank','noopener,noreferrer')};
 async function fillProfile(){if(!profile||!user)return;const {data:myRatings}=await db.from('player_ratings').select('rating').eq('rated_user',user.id);const vals=(myRatings||[]).map(x=>Number(x.rating));const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;$('profileRating').innerHTML=vals.length?'تقييمك: <b class="stars">'+('★'.repeat(Math.round(avg))+'☆'.repeat(5-Math.round(avg)))+'</b> '+avg.toFixed(1)+'/5 · '+vals.length+' تقييم':'تقييمك: لم تحصل على تقييمات بعد.';const f=$('profileForm');for(const k of ['full_name','phone','height_cm','football_level','city'])f.elements[k].value=profile[k]??'';db.from('player_locations').select('share_location').eq('user_id',user.id).maybeSingle().then(({data})=>{f.elements.share_location.checked=!!data?.share_location})}
 async function saveProfile(e){e.preventDefault();if(!user)return openAuth();const f=new FormData(e.target),height=Number(f.get('height_cm'));if(!Number.isInteger(height)||height<100||height>250)return message('profileMsg','أدخل الطول بالسنتيمتر بين 100 و250.',true);const row={user_id:user.id,full_name:String(f.get('full_name')).trim(),phone:String(f.get('phone')).trim(),height_cm:height,football_level:f.get('football_level'),city:f.get('city')};const button=$('profileSubmit');button.disabled=true;try{const {error}=await db.from('profiles').upsert(row,{onConflict:'user_id'});if(error)throw error;const share=f.get('share_location')==='on';const {error:locErr}=await db.from('player_locations').update({share_location:share,updated_at:new Date().toISOString()}).eq('user_id',user.id);if(locErr&&locErr.code!=='PGRST116')throw locErr;profile=await ensureProfile(user);updateHeader();message('profileMsg','تم حفظ ملفك الشخصي.');await loadMatches()}catch(err){message('profileMsg',authError(err),true)}finally{button.disabled=false}}
 $('profileForm').onsubmit=saveProfile;
