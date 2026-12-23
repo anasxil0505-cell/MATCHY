@@ -159,7 +159,28 @@ async function commonsVenuePhoto(name,city){
 }
 $('findNearbyVenues').onclick=async()=>{
  const box=$('venueResults'),city=$('createCity').value;
- box.innerHTML='<div class="notice"><span class="spinner"></span> جارٍ البحث عن الملاعب القريبة...</div>';
+ box.innerHTML='<div class="notice"><span class="spinner"></span> جارٍ تجهيز قائمة الملاعب...</div>';
+ // Curated Temara directory based on public municipal and local venue listings.
+ // OpenStreetMap search links are free and require no API key.
+ if(city==='تمارة'){
+  const venues=[
+   {name:'الملعب البلدي لتمارة',address:'حي الأندلس، شارع رقم 7',lat:33.935833,lng:-6.931111},
+   {name:'ملاعب القرب بحي النصر',address:'شارع سعد بن أبي وقاص، حي النصر',rating:'4.4/5'},
+   {name:'ملعب القرب الوفاق',address:'حي الوفاق، تمارة',rating:'3.4/5'},
+   {name:'ملعب العشب الفردوس',address:'شارع وادي تانسيفت، الفردوس',rating:'3.6/5'},
+   {name:'ملعب القرب الفردوس',address:'حي الفردوس، تمارة',rating:'3.1/5'},
+   {name:'ملعب عين الحلوف',address:'طريق المنزه، عين الحلوف'},
+   {name:'Dynamo Foot',address:'طريق P4016، تمارة',rating:'4.5/5'},
+   {name:'Terrain de Football – مرس الخير',address:'منطقة مرس الخير، تمارة'},
+   {name:'ملعب القرب الأندلس',address:'حي الأندلس، تمارة'}
+  ];
+  box.innerHTML='<div class="small" style="margin:8px 0 14px">دليل ملاعب تمارة. اختر ملعباً لإضافته إلى المباراة، أو افتح موقعه مجاناً على الخريطة.</div>'+venues.map((p,i)=>{
+   const url=p.lat?'https://www.openstreetmap.org/?mlat='+p.lat+'&mlon='+p.lng+'#map=18/'+p.lat+'/'+p.lng:'https://www.openstreetmap.org/search?query='+encodeURIComponent(p.name+' '+p.address+' Temara Morocco');
+   return '<article class="venue-card"><div class="venue-placeholder" style="height:100px;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#153526,#254d34)">⚽</div><div class="venue-card-body"><h3>'+esc(p.name)+'</h3><span class="small">'+esc(p.address)+'</span>'+(p.rating?'<span class="small">★ '+esc(p.rating)+' · تقييم منشور في دليل الأماكن</span>':'')+'<div class="actions"><button class="btn" data-static-pick="'+i+'">اختر هذا الملعب</button><a class="btn alt" target="_blank" rel="noopener" href="'+url+'">عرض الموقع مجاناً</a></div></div></article>';
+  }).join('');
+  box.querySelectorAll('[data-static-pick]').forEach(b=>b.onclick=()=>{const p=venues[Number(b.dataset.staticPick)];$('createForm').elements.venue.value=p.name;$('createForm').elements.lat.value=p.lat||'';$('createForm').elements.lng.value=p.lng||'';message('createMsg','تم اختيار '+p.name+'. أكمل تفاصيل المباراة.');$('createForm').elements.venue.scrollIntoView({behavior:'smooth',block:'center'})});
+  return;
+ }
  try{
   const loc=await getDeviceLocation(city),rad=30000;
   const query='[out:json][timeout:25];(nwr(around:'+rad+','+loc.lat+','+loc.lng+')["leisure"="pitch"];nwr(around:'+rad+','+loc.lat+','+loc.lng+')["sport"~"soccer|football",i];nwr(around:'+rad+','+loc.lat+','+loc.lng+')["leisure"="sports_centre"];);out center tags 100;';
