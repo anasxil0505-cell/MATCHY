@@ -38,3 +38,13 @@ https://anasxil0505-cell.github.io/MATCHY/
 ## Deployment note
 
 GitHub Pages deployment is triggered by each push to `main`. If a previous deployment attempt is retried, start a fresh workflow run from a new commit so each run contains exactly one `github-pages` artifact.
+
+
+## ملاعب Google Maps والتدريب والتقييمات
+- من شاشة المباريات اختر المدينة ثم اضغط **اكتشف ملاعب هذه المدينة القريبة منك**.
+- يتطلب البحث عن الملاعب وصورها إعداد Google Maps Platform: فعّل **Maps JavaScript API** و **Places API (New)**، فعّل الفوترة، وأنشئ مفتاحاً مقيّداً بنطاق الموقع `https://anasxil0505-cell.github.io/*` وبواجهات Google المطلوبة فقط.
+- ضع المفتاح في المتغير `GOOGLE_MAPS_API_KEY` داخل `index.html`. هذا مفتاح متصفح عام؛ لا تستخدم مفتاحاً سرياً أو service account، وقيّده بنطاق الموقع وواجهات API لتقليل إساءة الاستخدام.
+- المسافة المعروضة هي المسافة الجغرافية المباشرة التقريبية بالكيلومترات، وليست مسافة الطريق بالسيارة.
+- عند إنشاء المباراة يمكن للمنظّم جعل التدريب إلزامياً، ويكون موعده قبل بداية المباراة بساعة.
+- بعد انتهاء المباراة، يمكن للمشاركين تقييم بعضهم من 1 إلى 5 نجوم. يُعرض متوسط التقييم في ملف اللاعب وقائمة اللاعبين.
+- شغّل ملفات الترحيل الجديدة في مجلد `supabase/migrations` عند إعداد قاعدة بيانات جديدة. في المشروع المتصل حالياً تم تطبيق تغييرات قاعدة البيانات بالفعل.
