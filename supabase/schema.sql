@@ -126,11 +126,20 @@ create policy "users update own profile" on public.profiles for update to authen
 using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
 
 drop policy if exists "players manage own location" on public.player_locations;
-create policy "players manage own location" on public.player_locations for all to authenticated
-using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
 drop policy if exists "match hosts view shared player locations" on public.player_locations;
-create policy "match hosts view shared player locations" on public.player_locations for select to authenticated
-using (share_location=true and private.is_match_host_of_player(user_id));
+drop policy if exists "players or hosts read player locations" on public.player_locations;
+drop policy if exists "players insert own location" on public.player_locations;
+drop policy if exists "players update own location" on public.player_locations;
+drop policy if exists "players delete own location" on public.player_locations;
+create policy "players or hosts read player locations" on public.player_locations
+for select to authenticated
+using (user_id=(select auth.uid()) or (share_location=true and private.is_match_host_of_player(user_id)));
+create policy "players insert own location" on public.player_locations
+for insert to authenticated with check (user_id=(select auth.uid()));
+create policy "players update own location" on public.player_locations
+for update to authenticated using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()));
+create policy "players delete own location" on public.player_locations
+for delete to authenticated using (user_id=(select auth.uid()));
 
 drop policy if exists "players and match hosts read cancellation records" on public.player_cancellations;
 create policy "players and match hosts read cancellation records" on public.player_cancellations for select to authenticated
