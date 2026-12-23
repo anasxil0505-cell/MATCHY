@@ -33,3 +33,8 @@ https://anasxil0505-cell.github.io/MATCHY/
 - سياسات RLS تمنع المستخدم من إنشاء أو تعديل عضويات باسم مستخدم آخر.
 - لا تشارك كلمات المرور أو مفاتيح الخدمة.
 - لا تنشر أرقام هواتف اللاعبين أو مواقعهم الدقيقة للعامة.
+
+
+## Deployment note
+
+GitHub Pages deployment is triggered by each push to `main`. If a previous deployment attempt is retried, start a fresh workflow run from a new commit so each run contains exactly one `github-pages` artifact.
