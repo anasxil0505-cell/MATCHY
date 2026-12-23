@@ -147,7 +147,7 @@ using (user_id=(select auth.uid()) or exists(select 1 from public.matches m wher
 
 create or replace function private.enforce_match_capacity()
 returns trigger language plpgsql security definer set search_path=''
-as $
+as $$
 declare v_capacity integer; v_count integer; v_status text; v_date date; v_time time;
 begin
  select capacity,status,match_date,match_time into v_capacity,v_status,v_date,v_time
@@ -160,7 +160,7 @@ begin
  if v_count >= v_capacity then raise exception 'اكتملت أماكن المباراة'; end if;
  return new;
 end;
-$;
+$$;
 revoke all on function private.enforce_match_capacity() from public,anon,authenticated;
 drop trigger if exists trg_enforce_match_capacity on public.match_players;
 create trigger trg_enforce_match_capacity before insert on public.match_players
@@ -168,12 +168,12 @@ for each row execute function private.enforce_match_capacity();
 
 create or replace function private.increment_match_player_count()
 returns trigger language plpgsql security definer set search_path=''
-as $
+as $$
 begin
  update public.matches set players_count=players_count+1 where id=new.match_id;
  return new;
 end;
-$;
+$$;
 revoke all on function private.increment_match_player_count() from public,anon,authenticated;
 drop trigger if exists trg_increment_match_player_count on public.match_players;
 create trigger trg_increment_match_player_count after insert on public.match_players
