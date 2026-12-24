@@ -1,4 +1,4 @@
-const CACHE_NAME = "matchy-pwa-v6";
+const CACHE_NAME = "matchy-pwa-v5";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 const STATIC_DESTINATIONS = new Set(["script", "style", "image", "font"]);
 
