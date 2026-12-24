@@ -65,7 +65,7 @@ jobs:
               raise SystemExit("Privacy-scoped participant RPC or location preference fix is missing")
           if "modulepreload" not in html or "matchDateCache" not in html or "select(columns)" not in html:
               raise SystemExit("Performance optimizations are missing from the app shell")
-          if "matchy-pwa-v5" not in pathlib.Path("service-worker.js").read_text(encoding="utf-8"):
+          if "matchy-pwa-v6" not in pathlib.Path("service-worker.js").read_text(encoding="utf-8"):
               raise SystemExit("PWA cache version was not bumped")
           if manifest.get("dir") != "rtl" or manifest.get("lang") != "ar":
               raise SystemExit("PWA Arabic RTL metadata is missing")
