@@ -56,17 +56,11 @@ self.addEventListener("fetch", (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request);
-    const refresh = fetch(request).then(async (response) => {
-      if (response.ok && response.type === "basic") {
-        await cache.put(request, response.clone());
-      }
-      return response;
-    });
+    if (cached) return cached;
 
-    if (cached) {
-      event.waitUntil(refresh.catch(() => undefined));
-      return cached;
+    const response = await fetch(request);
+    if (response.ok && response.type === "basic") {
+      await cache.put(request, response.clone());
     }
-    return refresh;
-  })());
+    return response;
 });
