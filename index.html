@@ -574,9 +574,24 @@ window.MATCHY_READY=true;
 
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
-      .catch((error) => console.warn("MATCHY offline support unavailable:", error));
+  let refreshingForNewWorker = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshingForNewWorker) return;
+    refreshingForNewWorker = true;
+    window.location.reload();
+  });
+
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("./service-worker.js?v=5", {
+        scope: "./",
+        updateViaCache: "none"
+      });
+      // Ask iOS/Safari to check the worker script now instead of waiting for its periodic check.
+      await registration.update();
+    } catch (error) {
+      console.warn("MATCHY offline support unavailable:", error);
+    }
   });
 }
 </script>
