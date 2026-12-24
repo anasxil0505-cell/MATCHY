@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f8f6"><meta name="description" content="MATCHY — اجمع لاعبي كرة القدم وأنشئ مباريات قريبة منك.">
+<meta name="theme-color" content="#078b43"><meta name="description" content="MATCHY — اجمع لاعبي كرة القدم وأنشئ مباريات قريبة منك.">
 <title>MATCHY | العب مع فريقك</title>
 <meta name="application-name" content="MATCHY">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -204,6 +204,142 @@ input:focus,select:focus,textarea:focus{border-color:#079a4a;box-shadow:0 0 0 3p
 .tabs .tab-label{display:block;font-size:11px;font-weight:700;white-space:nowrap}
 .tabs .tab.active .tab-icon{transform:translateY(-1px)}
 @media(max-width:380px){.tabs .tab-label{font-size:10px}.tabs .tab-icon{font-size:19px}}
+
+/* Premium MATCHY UI refresh — mobile-first, accessible, Arabic RTL */
+:root{
+  --bg:#f5f8f6;--surface:#fff;--surface2:#eff7f1;--line:#dce9df;
+  --lime:#078b43;--txt:#14251b;--muted:#68796e;--shadow:0 12px 34px rgba(18,55,31,.075);
+  --green-deep:#063b25;--green-soft:#e4f6e9;
+}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#e0f3e6 0,transparent 42%),linear-gradient(180deg,#fbfdfb 0%,#f4f8f5 100%);color:var(--txt);-webkit-font-smoothing:antialiased}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+button{transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
+button:active{transform:scale(.975)}
+:focus-visible{outline:3px solid #079a4a66!important;outline-offset:3px}
+.shell{width:min(100%,980px);padding:16px 22px 112px}
+.top{position:relative;z-index:2;min-height:58px;padding:5px 3px 15px}
+.logo{display:flex;align-items:center;gap:8px;font-size:28px;font-weight:1000;letter-spacing:.3px}
+.logo:first-letter{font-size:26px}
+.userbox .btn{min-height:42px}
+.hero{isolation:isolate;min-height:285px;padding:34px 32px;border-radius:30px;background:linear-gradient(105deg,#042719 0%,#07512e 58%,#0a7440 100%);box-shadow:0 18px 44px #06391f26}
+.hero:before{inset:0;background:radial-gradient(circle at 88% 50%,#6ce99530 0 1px,transparent 2px),linear-gradient(90deg,transparent 0 49.8%,#ffffff12 50%,transparent 50.2%);background-size:22px 22px,100% 100%;opacity:.38}
+.hero:after{right:7%;bottom:12px;font-size:clamp(120px,20vw,205px);opacity:.88;filter:drop-shadow(0 18px 18px #001b0d80)}
+.hero-copy{max-width:62%}
+.hero h1{font-size:clamp(34px,5vw,52px);letter-spacing:-1px}
+.hero p{max-width:440px;font-size:15px;color:#e0f4e7}
+.eyebrow{border-radius:999px;padding:8px 13px;background:#ffffff14;border-color:#ffffff38}
+.hero-secondary{border-radius:999px!important;padding-inline:20px!important}
+.create-hero-btn{max-width:560px;min-height:68px;margin:18px auto 22px;font-size:21px;box-shadow:0 12px 26px #078b4329}
+.create-hero-btn:hover{box-shadow:0 16px 32px #078b4335;transform:translateY(-2px)}
+.city-panel{padding:12px 0 18px!important}
+.city-panel h2{font-size:21px;letter-spacing:-.3px}
+.city-chips{gap:10px}
+.city-chips .tab{min-height:45px;background:#fff;border:1px solid #e0ebe3;box-shadow:0 3px 10px #153e2308}
+.city-chips .tab:hover{border-color:#9bd6ad;background:#f5fcf7}
+.city-chips .tab.active{background:#078b43;border-color:#078b43;color:white;box-shadow:0 6px 15px #078b4328}
+#browse{padding:18px 0 12px}
+#browse>.row{gap:14px}
+#browse>.row h2{font-size:25px;letter-spacing:-.5px}
+#browse>.row .sub{display:block;margin-top:5px}
+#cityFilter{min-height:44px;max-width:180px!important;padding-inline:14px}
+#discoverPitches{min-height:43px;border-radius:999px;padding-inline:17px}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.match{position:relative;overflow:hidden;border:1px solid #e3ece6;border-radius:21px;padding:18px;box-shadow:0 7px 22px #173b240c;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.match:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#079a4a,#9de6b0)}
+.match:hover{transform:translateY(-3px);border-color:#c5e3ce;box-shadow:0 14px 30px #173b2418}
+.match h3{font-size:19px;line-height:1.45;margin:13px 0 8px}
+.match .tag{border-radius:999px;padding:6px 10px;font-weight:750}
+.matchmeta{line-height:2.1}
+.match .meter{height:8px;border-radius:99px;margin:13px 0}
+.match .actions{gap:9px}
+.match .actions .btn{flex:1;min-height:44px;padding-inline:12px}
+.match .btn{box-shadow:none}
+.match .btn:hover{box-shadow:0 6px 15px #078b4322;transform:translateY(-1px)}
+.match .btn.alt:hover{background:#e4f6e9}
+.home-pitches-head{margin:30px 2px 13px}
+.home-pitches-head h2{font-size:22px}
+.home-pitch-card{border-radius:19px;transition:transform .2s ease,box-shadow .2s ease}
+.home-pitch-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #173b2418}
+.home-pitch-card img{height:155px}
+.panel:not(#browse):not(.city-panel){border-radius:22px;padding:22px}
+.panel h2{letter-spacing:-.35px}
+.grid{gap:16px}
+.field{gap:8px}
+.field label{font-weight:700;color:#52665a}
+input,select,textarea{min-height:46px;padding:12px 14px;border-radius:13px}
+textarea{min-height:90px;resize:vertical}
+input[type=checkbox]{min-height:0;width:18px;height:18px}
+.field .btn{min-height:48px}
+.venue-results{gap:14px}
+.venue-card{border-radius:19px;overflow:hidden}
+.venue-card img{height:165px}
+.notice{border-radius:15px;padding:14px 16px}
+.account-card{border-radius:20px}
+.mine-stat{border-radius:18px;background:linear-gradient(145deg,#f0faf3,#e6f5eb)}
+.mine-stat b{font-variant-numeric:tabular-nums}
+.modal{padding:18px;backdrop-filter:blur(7px)}
+.modalbox{border-radius:24px;padding:22px;box-shadow:0 24px 80px #001b0d40}
+.modalbox .tabs{position:static;box-shadow:none;backdrop-filter:none;background:#f0f6f2}
+.tabs{bottom:calc(10px + env(safe-area-inset-bottom));left:50%;right:auto;width:min(560px,calc(100% - 24px));transform:translateX(-50%);padding:7px;background:rgba(255,255,255,.92);border:1px solid #dbe9df;box-shadow:0 12px 34px #153b2426;border-radius:22px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+.tabs .tab{min-height:58px;border-radius:16px;gap:5px}
+.tabs .tab.active{background:linear-gradient(180deg,#e9f8ed,#dcf3e3);color:#067a39}
+.tabs .tab-icon{font-size:22px}
+.tabs .tab-label{font-size:11px;letter-spacing:0}
+.footer{padding:30px 0 10px}
+@media(min-width:760px){
+ .shell{padding-inline:26px}
+ .hero{min-height:300px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-pitches{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tabs{width:560px}
+}
+@media(max-width:700px){
+ .shell{padding:10px 14px 112px}
+ .top{min-height:52px;padding-bottom:13px}
+ .logo{font-size:24px}
+ .hero{min-height:230px;padding:24px 20px;border-radius:24px}
+ .hero-copy{max-width:76%}
+ .hero h1{font-size:34px}
+ .hero p{font-size:14px}
+ .hero:after{right:0;bottom:16px;font-size:116px}
+ .create-hero-btn{min-height:62px;font-size:20px;margin:14px auto 17px}
+ .city-chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .city-chips .tab{font-size:13px;min-height:43px;padding:10px 3px}
+ #browse{padding-top:10px}
+ #browse>.row h2{font-size:21px}
+ #browse>.row .sub{display:none}
+ #cityFilter{max-width:145px!important}
+ .cards{grid-template-columns:1fr;gap:11px}
+ .match{padding:16px;border-radius:18px}
+ .match h3{font-size:18px}
+ .home-pitches{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .home-pitch-card img{height:112px}
+ .home-pitch-card .pitch-info{padding:9px}
+ .panel:not(#browse):not(.city-panel){padding:16px}
+ .grid{grid-template-columns:1fr;gap:13px}
+ .field.full{grid-column:auto}
+ .tabs{bottom:calc(7px + env(safe-area-inset-bottom));width:calc(100% - 20px);border-radius:19px}
+ .tabs .tab{min-height:54px}
+ .tabs .tab-icon{font-size:20px}
+ .tabs .tab-label{font-size:10px}
+ .modalbox{padding:18px}
+}
+@media(max-width:370px){
+ .shell{padding-inline:10px}
+ .hero{padding:20px 15px;min-height:210px}
+ .hero-copy{max-width:80%}
+ .hero h1{font-size:29px}
+ .hero:after{font-size:96px}
+ .city-chips .tab{font-size:12px}
+ #cityFilter{max-width:125px!important}
+ .tabs .tab-label{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 <body>
