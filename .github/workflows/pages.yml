@@ -35,6 +35,7 @@ jobs:
           pathlib.Path("/tmp/matchy.mjs").write_text(match.group(1), encoding="utf-8")
           PY
           node --check /tmp/matchy.mjs
+          node --check service-worker.js
       - name: Validate security migration and privacy-sensitive UI paths
         run: |
           python3 - <<'PY'
@@ -62,7 +63,9 @@ jobs:
               raise SystemExit("Private player-name lookup is missing")
           if "get_match_player_details" not in html or "syncLocationPreference" not in html:
               raise SystemExit("Privacy-scoped participant RPC or location preference fix is missing")
-          if "matchy-pwa-v3" not in pathlib.Path("service-worker.js").read_text(encoding="utf-8"):
+          if "modulepreload" not in html or "matchDateCache" not in html or "select(columns)" not in html:
+              raise SystemExit("Performance optimizations are missing from the app shell")
+          if "matchy-pwa-v4" not in pathlib.Path("service-worker.js").read_text(encoding="utf-8"):
               raise SystemExit("PWA cache version was not bumped")
           if manifest.get("dir") != "rtl" or manifest.get("lang") != "ar":
               raise SystemExit("PWA Arabic RTL metadata is missing")
