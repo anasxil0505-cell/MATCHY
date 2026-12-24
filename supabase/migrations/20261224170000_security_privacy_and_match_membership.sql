@@ -91,9 +91,11 @@ for each row execute function private.add_match_host_as_player();
 insert into public.match_players(match_id, user_id)
 select m.id, m.created_by
 from public.matches m
-where (
-  select count(*) from public.match_players mp where mp.match_id = m.id
-) < m.capacity
+where m.status = 'open'
+  and (m.match_date + m.match_time) > (now() at time zone 'Africa/Casablanca')
+  and (
+    select count(*) from public.match_players mp where mp.match_id = m.id
+  ) < m.capacity
 on conflict (match_id, user_id) do nothing;
 
 -- A narrowly scoped RPC returns private participant details only to the host
