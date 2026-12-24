@@ -101,7 +101,7 @@ on conflict (match_id, user_id) do nothing;
 -- A narrowly scoped RPC returns private participant details only to the host
 -- of the exact match. Coordinates are returned only while location sharing
 -- is enabled and the match is still open and in the future.
-create or replace function public.get_match_player_details(p_match_id uuid)
+create or replace function private.get_match_player_details_internal(p_match_id uuid)
 returns table (
   user_id uuid,
   full_name text,
@@ -170,7 +170,67 @@ begin
   order by mp.joined_at;
 end;
 $$;
+revoke all on function private.get_match_player_details_internal(uuid) from public, anon, authenticated;
+grant execute on function private.get_match_player_details_internal(uuid) to authenticated;
+
+-- Expose only an invoker wrapper through the Data API; privileged lookup stays private.
+create or replace function public.get_match_player_details(p_match_id uuid)
+returns table (
+  user_id uuid,
+  full_name text,
+  phone text,
+  height_cm integer,
+  football_level text,
+  cancellations_count integer,
+  average_rating numeric,
+  rating_count bigint,
+  latitude double precision,
+  longitude double precision,
+  share_location boolean
+)
+language sql
+security invoker
+set search_path = ''
+as $
+  select * from private.get_match_player_details_internal(p_match_id);
+$;
 revoke all on function public.get_match_player_details(uuid) from public, anon;
 grant execute on function public.get_match_player_details(uuid) to authenticated;
+
+-- Keep the existing player-name RPC invoker-only as well.
+create or replace function private.get_match_player_names_internal(p_match_id uuid)
+returns table(user_id uuid, full_name text)
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if (select auth.uid()) is null or not exists (
+    select 1 from public.matches m
+    where m.id = p_match_id
+      and (m.created_by = (select auth.uid()) or private.is_match_participant_of_match(p_match_id))
+  ) then
+    raise exception 'غير مصرح بعرض أسماء لاعبي هذه المباراة';
+  end if;
+  return query
+  select p.user_id, p.full_name
+  from public.match_players mp
+  join public.profiles p on p.user_id = mp.user_id
+  where mp.match_id = p_match_id;
+end;
+$;
+revoke all on function private.get_match_player_names_internal(uuid) from public, anon, authenticated;
+grant execute on function private.get_match_player_names_internal(uuid) to authenticated;
+
+create or replace function public.get_match_player_names(p_match_id uuid)
+returns table(user_id uuid, full_name text)
+language sql
+security invoker
+set search_path = ''
+as $
+  select * from private.get_match_player_names_internal(p_match_id);
+$;
+revoke all on function public.get_match_player_names(uuid) from public, anon;
+grant execute on function public.get_match_player_names(uuid) to authenticated;
 
 commit;
