@@ -232,5 +232,3 @@ as $
 $;
 revoke all on function public.get_match_player_names(uuid) from public, anon;
 grant execute on function public.get_match_player_names(uuid) to authenticated;
-
-commit;
