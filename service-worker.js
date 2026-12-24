@@ -1,5 +1,6 @@
-const CACHE_NAME = "matchy-pwa-v3";
+const CACHE_NAME = "matchy-pwa-v4";
 const APP_SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const STATIC_DESTINATIONS = new Set(["script", "style", "image", "font"]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -12,40 +13,60 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(
+        keys.filter((key) => key.startsWith("matchy-pwa-") && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      ))
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  const url = new URL(request.url);
-  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  if (request.method !== "GET") return;
 
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Always check the network first for HTML so deployments and fixes appear promptly.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(async () => (await caches.match(request)) || (await caches.match("./")) || Response.error())
-    );
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        return (await caches.match(request)) ||
+          (await caches.match("./index.html")) ||
+          (await caches.match("./")) ||
+          Response.error();
+      }
+    })());
     return;
   }
 
-  if (url.pathname.startsWith("/MATCHY/")) {
-    event.respondWith(
-      caches.match(request).then((cached) => cached || fetch(request).then((response) => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      }))
-    );
-  }
+  // Cache static same-origin assets, then refresh them in the background.
+  const isAppAsset = STATIC_DESTINATIONS.has(request.destination) ||
+    /\\/(manifest\\.json|icon\\.svg)$/.test(url.pathname);
+  if (!isAppAsset || !url.pathname.includes("/MATCHY/")) return;
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+    const refresh = fetch(request).then(async (response) => {
+      if (response.ok && response.type === "basic") {
+        await cache.put(request, response.clone());
+      }
+      return response;
+    });
+
+    if (cached) {
+      event.waitUntil(refresh.catch(() => undefined));
+      return cached;
+    }
+    return refresh;
+  })());
 });
