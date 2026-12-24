@@ -48,7 +48,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cache static same-origin assets, then refresh them in the background.
+  // Serve cached static assets immediately; fetch and cache them on first use.
   const isAppAsset = STATIC_DESTINATIONS.has(request.destination) ||
     url.pathname.endsWith("/manifest.json") || url.pathname.endsWith("/icon.svg");
   if (!isAppAsset || !url.pathname.includes("/MATCHY/")) return;
@@ -63,4 +63,4 @@ self.addEventListener("fetch", (event) => {
       await cache.put(request, response.clone());
     }
     return response;
-});
+})());
