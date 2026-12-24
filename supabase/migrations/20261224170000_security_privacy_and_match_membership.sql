@@ -191,9 +191,9 @@ returns table (
 language sql
 security invoker
 set search_path = ''
-as $
+as $$
   select * from private.get_match_player_details_internal(p_match_id);
-$;
+$$;
 revoke all on function public.get_match_player_details(uuid) from public, anon;
 grant execute on function public.get_match_player_details(uuid) to authenticated;
 
@@ -203,7 +203,7 @@ returns table(user_id uuid, full_name text)
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if (select auth.uid()) is null or not exists (
     select 1 from public.matches m
@@ -218,7 +218,7 @@ begin
   join public.profiles p on p.user_id = mp.user_id
   where mp.match_id = p_match_id;
 end;
-$;
+$$;
 revoke all on function private.get_match_player_names_internal(uuid) from public, anon, authenticated;
 grant execute on function private.get_match_player_names_internal(uuid) to authenticated;
 
@@ -227,8 +227,8 @@ returns table(user_id uuid, full_name text)
 language sql
 security invoker
 set search_path = ''
-as $
+as $$
   select * from private.get_match_player_names_internal(p_match_id);
-$;
+$$;
 revoke all on function public.get_match_player_names(uuid) from public, anon;
 grant execute on function public.get_match_player_names(uuid) to authenticated;
