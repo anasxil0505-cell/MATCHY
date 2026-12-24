@@ -2,6 +2,8 @@ name: Deploy MATCHY to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -33,12 +35,46 @@ jobs:
           pathlib.Path("/tmp/matchy.mjs").write_text(match.group(1), encoding="utf-8")
           PY
           node --check /tmp/matchy.mjs
+      - name: Validate security migration and privacy-sensitive UI paths
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          html = pathlib.Path("index.html").read_text(encoding="utf-8")
+          migration = pathlib.Path("supabase/migrations/20261224170000_security_privacy_and_match_membership.sql").read_text(encoding="utf-8").lower()
+          manifest = json.loads(pathlib.Path("manifest.json").read_text(encoding="utf-8"))
+          required_sql = [
+              "owner or current match host reads shared location",
+              "profiles owner reads own profile",
+              "participants read match ratings",
+              "trg_add_match_host_as_player",
+              "get_match_player_details",
+          ]
+          missing = [item for item in required_sql if item not in migration]
+          if missing:
+              raise SystemExit("Missing security migration safeguards: " + ", ".join(missing))
+          if "using (true)" in migration:
+              raise SystemExit("Unsafe unrestricted RLS policy found in new migration")
+          import re
+          public_functions = re.findall(r"create or replace function public\\.[\\s\\S]*?\\$\\$;", migration)
+          if any("security definer" in fn.lower() for fn in public_functions):
+              raise SystemExit("A SECURITY DEFINER function must not be exposed directly in public")
+          if "private.get_match_player_names_internal" not in migration:
+              raise SystemExit("Private player-name lookup is missing")
+          if "get_match_player_details" not in html or "syncLocationPreference" not in html:
+              raise SystemExit("Privacy-scoped participant RPC or location preference fix is missing")
+          if "matchy-pwa-v2" not in pathlib.Path("service-worker.js").read_text(encoding="utf-8"):
+              raise SystemExit("PWA cache version was not bumped")
+          if manifest.get("dir") != "rtl" or manifest.get("lang") != "ar":
+              raise SystemExit("PWA Arabic RTL metadata is missing")
+          print("MATCHY security, location, and PWA checks passed")
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     environment:
       name: github-pages
