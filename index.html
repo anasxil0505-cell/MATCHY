@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071a13"><meta name="description" content="MATCHY — اجمع لاعبي كرة القدم وأنشئ مباريات قريبة منك.">
+<meta name="theme-color" content="#f5f8f6"><meta name="description" content="MATCHY — اجمع لاعبي كرة القدم وأنشئ مباريات قريبة منك.">
 <title>MATCHY | العب مع فريقك</title>
 <link rel="preconnect" href="https://wimoihmcthonjkhtlmcw.supabase.co">
 <style>
@@ -31,6 +31,77 @@ body{background:radial-gradient(ellipse at 50% -10%,#174d2b 0,transparent 42%),l
 #globalMessage:empty{display:none}.footer{padding-bottom:18px}
 @media(max-width:600px){body{padding-bottom:94px}.shell{padding:10px 12px 24px}.top{gap:6px}.logo{font-size:22px}.userlabel{display:none}.hero{padding:17px 14px 16px;border-radius:23px}.hero h1{font-size:38px}.pitch{min-height:138px;font-size:78px}.tabs{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;padding:6px 4px;background:#07110ef2;backdrop-filter:blur(16px);box-shadow:0 8px 30px #000b;border:1px solid #28603d;border-radius:20px}.tab{font-size:11px;padding:9px 2px}.panel{padding:14px}.row{gap:8px}.match .actions{display:grid;grid-template-columns:1fr}.match .actions .btn{width:100%}}
 @media(min-width:601px){.hero{display:grid;grid-template-columns:1fr .8fr}.pitch{order:0;min-height:230px}.cards{grid-template-columns:1fr}}
+
+
+/* MATCHY clean white + football green redesign */
+:root{color-scheme:light;--bg:#f5f8f6;--surface:#fff;--surface2:#edf7f0;--line:#dce9df;--lime:#079447;--txt:#17251d;--muted:#68796e;--danger:#c83f32;--shadow:0 8px 26px #153d2410}
+html{background:var(--bg)}
+body{background:linear-gradient(180deg,#f8fbf9 0%,#f2f7f3 100%);color:var(--txt);padding-bottom:30px}
+.shell{width:min(100%,780px);padding:14px 18px 34px}
+.top{padding:8px 2px 18px}
+.logo{color:#14251b;font-size:27px;font-style:normal;letter-spacing:.2px}
+.logo b{color:#079447}
+.userlabel{color:#087b3d}
+.btn{background:linear-gradient(135deg,#0ba653,#07823e);color:#fff;border-radius:14px;padding:12px 18px;box-shadow:0 5px 14px #07944720}
+.btn.alt{background:#fff;border:1px solid #d8e8dc;color:#17643a;box-shadow:none}
+.btn.danger{background:#fff0ed;color:#a52d22;border:1px solid #f2c9c2}
+.hero{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:16px;align-items:center;overflow:hidden;padding:24px;border:1px solid #d8e9dd;border-radius:25px;background:linear-gradient(120deg,#fff 0%,#eef8f1 100%);box-shadow:0 10px 30px #183b2410}
+.hero:before{content:"";position:absolute;width:220px;height:220px;left:-90px;bottom:-130px;border-radius:50%;background:#ccebd6;opacity:.55}
+.hero>div{position:relative;z-index:1}
+.hero>div:first-child{text-align:right}
+.eyebrow,.tag{border:1px solid #cce8d4;background:#f0faf3;color:#087b3d}
+.hero h1{font-size:clamp(31px,6vw,46px);color:#18271e;line-height:1.22;margin:13px 0 8px}
+.hero h1 span{color:#079447}
+.hero p{color:#617267;line-height:1.9}
+.hero .actions{justify-content:flex-start}
+.pitch{order:0;min-height:180px;border:0;border-radius:20px;background:radial-gradient(circle at 50% 50%,#ffffff35 0 18%,transparent 19%),repeating-linear-gradient(90deg,transparent 0 49%,#ffffff25 49.5% 50%,transparent 50.5%),linear-gradient(145deg,#b8e2c5,#16874b 75%,#086638);color:#fff;text-shadow:0 5px 15px #064a28;box-shadow:inset 0 0 0 2px #ffffff70}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:15px 0;padding:6px;background:#eaf3ed;border:1px solid #dce9df;border-radius:17px}
+.tab{white-space:nowrap;border:1px solid transparent;border-radius:12px;padding:11px 6px;background:transparent;color:#53665a;font-size:13px}
+.tab.active{background:#078b43;border-color:#078b43;color:#fff;font-weight:850;box-shadow:0 4px 12px #078b4326}
+.panel{background:#fff;border:1px solid #e0eae3;border-radius:19px;padding:19px;margin:13px 0;box-shadow:0 6px 22px #1c3a2510}
+.panel h2{color:#1b2a20;font-size:20px}
+.sub,.small{color:#718077}
+input,select,textarea{background:#f8fbf9;color:#17251d;border:1px solid #d8e5dc;border-radius:12px}
+input:focus,select:focus,textarea:focus{border-color:#079447;box-shadow:0 0 0 3px #07944715}
+input[type=checkbox]{accent-color:#079447}
+.match{background:#fff;color:#17251d;border:1px solid #e0eae3;border-radius:18px;padding:16px;box-shadow:0 5px 18px #173b2410}
+.match h3{color:#1a2b20}
+.match .matchmeta,.match .small{color:#68796e}
+.match .tag{background:#eff9f2;border-color:#d2ead9;color:#087b3d}
+.match .meter{background:#e5eee8}.match .meter i{background:#079447}
+.match .btn.alt{background:#f0f7f2;color:#17643a;border-color:#dce9df}
+.match a{color:#087b3d}
+.notice{background:#f0faf3;border-color:#cce8d4;color:#17643a}
+.error{background:#fff1ef;border-color:#f0c9c3;color:#a52d22}
+.empty{color:#77857b}
+.venue-card{background:#fff;border:1px solid #e0eae3;border-radius:17px;box-shadow:0 5px 16px #173b240c}
+.venue-card-body{padding:13px}
+.venue-card h3{color:#1b2a20}
+.stars{color:#e5a000}
+.modal{background:#14231bcc}
+.modalbox{background:#fff;color:#17251d;border:1px solid #dce9df;box-shadow:0 20px 60px #0003}
+.modalbox h2{color:#17251d}
+.footer{color:#839087}
+@media(max-width:600px){
+ body{padding-bottom:100px}
+ .shell{padding:10px 13px 28px}
+ .top{padding-bottom:13px}
+ .logo{font-size:23px}
+ .hero{grid-template-columns:1fr;padding:17px;border-radius:21px;gap:12px}
+ .hero>div:first-child{text-align:right}
+ .hero h1{font-size:34px;margin:10px 0 6px}
+ .hero p{margin:7px 0 12px;font-size:14px}
+ .hero .actions{display:grid;grid-template-columns:1fr 1fr}
+ .pitch{min-height:125px;font-size:70px}
+ .tabs{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));margin:0;padding:6px 4px;background:#ffffffed;backdrop-filter:blur(16px);box-shadow:0 6px 25px #173b2420;border:1px solid #dce9df;border-radius:18px}
+ .tab{font-size:11px;padding:10px 2px}
+ .panel{padding:15px;border-radius:17px}
+ .cards,.grid,.venue-results{grid-template-columns:1fr}
+ .match{padding:14px}
+ .match .actions{display:grid;grid-template-columns:1fr}
+ .match .actions .btn{width:100%}
+}
+@media(min-width:601px){.hero{grid-template-columns:1.1fr .9fr}.pitch{min-height:210px}.cards{grid-template-columns:1fr}}
 
 </style>
 </head>
