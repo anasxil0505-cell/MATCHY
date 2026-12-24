@@ -353,6 +353,7 @@ $('signupCity').value='تمارة';
 const params=new URLSearchParams(location.search);const hashParams=new URLSearchParams(location.hash.startsWith('#')?location.hash.slice(1):location.hash);const oauthError=params.get('error_description')||hashParams.get('error_description');if(oauthError)message('globalMessage','تعذر إكمال تسجيل الدخول أو تأكيد البريد: '+oauthError,true);
 const {data:initial}=await db.auth.getSession();await setSession(initial.session?.user||null);
 db.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_IN'){ $('authModal').classList.add('hidden');message('globalMessage','تم تأكيد البريد وتسجيل الدخول بنجاح. مرحباً بك في MATCHY!')}if(event==='SIGNED_OUT')message('globalMessage','تم تسجيل الخروج.');setTimeout(()=>setSession(session?.user||null),0)});
+renderHomePitches();
 window.MATCHY_READY=true;
 </script>
 </body></html>
