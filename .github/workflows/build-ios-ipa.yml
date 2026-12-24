@@ -1,0 +1,81 @@
+name: Build MATCHY unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create Capacitor iOS wrapper
+        run: |
+          mkdir -p www
+          cat > www/index.html <<'HTML'
+          <!doctype html>
+          <html lang="ar" dir="rtl">
+            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head>
+            <body><p>جاري فتح MATCHY...</p></body>
+          </html>
+          HTML
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/ios@7
+          npm install --save-dev @capacitor/cli@7
+          cat > capacitor.config.json <<'JSON'
+          {
+            "appId": "com.matchy.football",
+            "appName": "MATCHY",
+            "webDir": "www",
+            "server": {
+              "url": "https://anasxil0505-cell.github.io/MATCHY/",
+              "cleartext": false,
+              "allowNavigation": ["anasxil0505-cell.github.io"]
+            }
+          }
+          JSON
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP_PATH"
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/App.app
+          cd build
+          /usr/bin/zip -qry MATCHY-unsigned.ipa Payload
+          unzip -l MATCHY-unsigned.ipa | head -30
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MATCHY-unsigned-IPA
+          path: build/MATCHY-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
