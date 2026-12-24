@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e5092b"><meta name="description" content="MATCHY — منصتك الرياضية للعثور على المباريات وإنشائها.">
+<meta name="theme-color" content="#078b43"><meta name="description" content="MATCHY — اجمع لاعبي كرة القدم وأنشئ مباريات قريبة منك.">
 <title>MATCHY | العب مع فريقك</title>
 <meta name="application-name" content="MATCHY">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -347,122 +347,6 @@ input[type=checkbox]{min-height:0;width:18px;height:18px}
 .match,.venue-card,.home-pitch-card{content-visibility:auto;contain-intrinsic-size:auto 280px}
 .venue-card img,.home-pitch-card img{height:auto;aspect-ratio:16/9;object-fit:cover}
 
-
-/* MATCHY REDLINE — premium football identity */
-:root{color-scheme:dark;--bg:#08090c;--surface:#111318;--surface2:#1a1d25;--line:#34313a;--lime:#ff263d;--txt:#f8f7f8;--muted:#a9a5ae;--danger:#ff6877;--shadow:0 18px 48px #0009}
-html{background:#08090c;scroll-behavior:smooth}
-body{background:radial-gradient(ellipse at 50% -12%,#50111d 0,transparent 42%),radial-gradient(ellipse at 100% 48%,#210c13 0,transparent 38%),linear-gradient(180deg,#08090c 0%,#0b0c11 55%,#08090c 100%);color:var(--txt);padding-bottom:32px}
-.shell{width:min(100%,900px);padding:15px 18px 42px}
-.top{padding:9px 3px 20px}
-.logo{color:#fff;font-size:30px;font-weight:1000;letter-spacing:1px;text-shadow:0 0 22px #ff263d38}
-.logo b{color:#ff263d}
-.userlabel{color:#ff7583}
-.btn{background:linear-gradient(135deg,#ff5262,#e5092b);color:#fff;border:1px solid #ff7180;border-radius:14px;padding:12px 19px;font-weight:900;box-shadow:0 8px 24px #ed123833;transition:transform .2s,filter .2s,box-shadow .2s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 28px #ed12384d}
-.btn.alt{background:#17171d;border:1px solid #45404a;color:#f8f4f6;box-shadow:none}
-.btn.danger{background:#40151d;border-color:#71303a;color:#ffb4bd}
-.hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr;gap:0;min-height:260px;overflow:hidden;padding:30px 28px;border:1px solid #74303b;border-radius:28px;background:linear-gradient(90deg,#090a0fee 0%,#130a10d9 50%,#1b0a12a8 100%),radial-gradient(ellipse at 82% 90%,#e31335 0,transparent 35%),linear-gradient(135deg,#151820,#330d19 70%,#100b11);box-shadow:0 22px 55px #0009,inset 0 1px #ffffff12}
-.hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;background:repeating-linear-gradient(120deg,transparent 0 35px,#ffffff08 36px 37px,transparent 38px 72px),linear-gradient(0deg,transparent 49.8%,#ffffff0c 50%,transparent 50.2%);mask-image:linear-gradient(90deg,#000,transparent 95%)}
-.hero:after{content:"⚽";position:absolute;z-index:0;right:4%;bottom:-12px;font-size:clamp(125px,26vw,205px);line-height:1;opacity:.92;filter:drop-shadow(0 12px 22px #000) drop-shadow(0 0 28px #ff183a55);pointer-events:none}
-.hero-copy{position:relative;z-index:2;max-width:70%;text-align:right}
-.eyebrow,.tag{display:inline-flex;background:#ff263d16;border:1px solid #ff53655c;color:#ff9aa5;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800}
-.hero h1{color:#fff;font-size:clamp(34px,6vw,52px);line-height:1.2;margin:15px 0 10px;font-weight:1000}
-.hero h1 .brand-word,.hero h1 span{color:#ff344e;text-shadow:0 0 24px #ff263d55}
-.hero p{color:#e1dce0;line-height:1.9;margin:8px 0 17px;max-width:500px}
-.hero-secondary{background:#ffffff0d!important;color:#fff!important;border:1px solid #ffffff50!important;backdrop-filter:blur(8px)}
-.pitch{display:none}
-.create-hero-btn{width:100%;min-height:72px;margin:17px 0 20px;border-radius:17px;font-size:23px;display:flex;align-items:center;justify-content:center;gap:12px;position:relative;background:linear-gradient(105deg,#ff263d,#bd0927);box-shadow:0 12px 30px #e5092b35;letter-spacing:.2px}
-.create-hero-btn b{position:absolute;left:25px;font-size:34px;font-weight:500}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:16px 0;padding:7px;background:#111218;border:1px solid #37313a;border-radius:18px}
-.tab{white-space:nowrap;border:1px solid transparent;border-radius:13px;padding:11px 7px;background:transparent;color:#aaa5ae;font-size:13px;transition:background .2s,color .2s}
-.tab.active{background:linear-gradient(135deg,#ff465a,#d90e30);border-color:#ff5367;color:#fff;font-weight:900;box-shadow:0 5px 17px #e5092b38}
-.panel{background:linear-gradient(145deg,#15161c,#101116);border:1px solid #302d36;border-radius:21px;padding:20px;margin:14px 0;box-shadow:var(--shadow)}
-.panel h2{color:#fff;font-size:21px}
-.sub,.small{color:#a9a5ae}
-.city-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:7px 0 10px!important}
-.city-panel h2{font-size:20px;margin:0}
-.city-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:11px}
-.city-chips .tab{background:#17181f;border:1px solid #34313a;color:#d9d5da;border-radius:13px;font-size:14px;font-weight:750;padding:12px 7px}
-.city-chips .tab.active{background:#3a101a;border-color:#ff344e;color:#ff9aa5;box-shadow:inset 0 0 0 1px #ff344e30}
-#browse{background:transparent;border:0;box-shadow:none;padding:12px 0;margin:0}
-#browse>.row{align-items:center;margin-bottom:10px}
-#browse>.row h2{font-size:24px;margin:0}
-#cityFilter{background:#17181f;color:#f8f7f8;border:1px solid #3b3741;border-radius:12px}
-#discoverPitches{background:#19171e;color:#ff9aa5;border:1px solid #74303b;box-shadow:none}
-.cards{display:grid;grid-template-columns:1fr;gap:13px}
-.match{position:relative;overflow:hidden;background:linear-gradient(145deg,#1a1b22,#111218);border:1px solid #36323d;border-radius:20px;padding:17px;color:#f8f7f8;box-shadow:0 8px 22px #0006}
-.match:before{content:"";position:absolute;right:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#ff5262,#b40829)}
-.match h3{color:#fff;font-size:19px}
-.match .matchmeta,.match .small{color:#b3aeb8;font-size:13px}
-.match .tag{background:#ff263d18;border-color:#75303a;color:#ff9aa5}
-.match .meter{background:#38343d}.match .meter i{background:linear-gradient(90deg,#ff5262,#df0b30)}
-.match .btn{border-radius:13px}
-.match .btn.alt{background:#202128;color:#eee9ee;border-color:#45404a}
-.match a{color:#ff7d8b}
-input,select,textarea{background:#0d0e13;color:#f8f7f8;border:1px solid #393640;border-radius:12px}
-input:focus,select:focus,textarea:focus{border-color:#ff465a;box-shadow:0 0 0 3px #ff263d20}
-input[type=checkbox]{accent-color:#ff263d}
-.notice{background:#2a1118;border:1px solid #74303b;color:#ffabb4}
-.error{background:#351218;border-color:#8a3541;color:#ffabb4}
-.empty{color:#aaa5ae}
-.venue-card{background:#15161c;border:1px solid #38343e;border-radius:18px;box-shadow:0 8px 22px #0006}
-.venue-card h3{color:#fff}
-.venue-card .small{color:#aaa5ae}
-.venue-card-body{padding:14px}
-.stars{color:#ffc65c}
-.home-pitches-head h2{color:#fff}
-.text-link{color:#ff7d8b}
-.home-pitch-card{background:#15161c;border:1px solid #38343e;border-radius:17px;overflow:hidden}
-.home-pitch-card h3{color:#fff}
-.home-pitch-card .small{color:#aaa5ae}
-.profile-details{background:#111218;border:1px solid #36323d;border-radius:15px}
-.profileline{border-color:#34313a}
-.profile-actions .btn.alt{background:#1b1b22;color:#eee;border-color:#45404a}
-.modal{background:#000d;backdrop-filter:blur(9px)}
-.modalbox{background:#15161c;color:#f8f7f8;border:1px solid #4a3038;box-shadow:0 25px 70px #000c}
-.modalbox h2{color:#fff}
-.footer{color:#77727c}
-#globalMessage:empty{display:none}
-a{color:#ff7d8b}
-@media(max-width:600px){
- body{padding-bottom:105px}
- .shell{padding:10px 13px 30px}
- .top{padding-bottom:14px}
- .logo{font-size:24px}
- .hero{padding:22px 17px;min-height:220px;border-radius:23px}
- .hero-copy{max-width:78%}
- .hero h1{font-size:36px;margin:12px 0}
- .hero p{font-size:14px;line-height:1.8}
- .hero:after{right:0;bottom:9px;font-size:120px}
- .create-hero-btn{min-height:64px;font-size:20px;margin:14px 0 17px}
- .city-chips{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
- .city-chips .tab{font-size:12px;min-height:43px;padding:10px 3px}
- #browse>.row h2{font-size:21px}
- #cityFilter{max-width:135px!important}
- .cards{grid-template-columns:1fr;gap:11px}
- .match{padding:16px;border-radius:18px}
- .match .actions{display:grid;grid-template-columns:1fr}
- .match .actions .btn{width:100%}
- .home-pitches{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .home-pitch-card img{height:112px}
- .tabs{position:fixed;z-index:20;left:10px;right:10px;bottom:calc(7px + env(safe-area-inset-bottom));margin:0;padding:6px 4px;background:#101116ed;backdrop-filter:blur(18px);box-shadow:0 8px 30px #000c;border:1px solid #49313a;border-radius:19px}
- .tab{font-size:11px;padding:9px 2px}
- .tabs .tab{min-height:54px}
- .panel{padding:15px;border-radius:18px}
- .grid{grid-template-columns:1fr;gap:13px}
- .field.full{grid-column:auto}
- .modalbox{padding:18px}
-}
-@media(max-width:370px){.hero-copy{max-width:82%}.hero h1{font-size:30px}.hero:after{font-size:98px}.tabs .tab-label{font-size:9px}}
-@media(prefers-reduced-motion:no-preference){
- .hero,.panel,.match,.venue-card{animation:matchyRise .55s ease both}
- .match:nth-child(2){animation-delay:.06s}.match:nth-child(3){animation-delay:.12s}
- .btn,.tab,.match{transition:transform .2s,border-color .2s,background .2s,box-shadow .2s}
- .match:hover{transform:translateY(-3px);border-color:#8b3946}
-}
-@keyframes matchyRise{from{opacity:.72;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
 </style>
 </head>
 <body>
@@ -699,7 +583,7 @@ if ("serviceWorker" in navigator) {
 
   window.addEventListener("load", async () => {
     try {
-      const registration = await navigator.serviceWorker.register("./service-worker.js?v=6", {
+      const registration = await navigator.serviceWorker.register("./service-worker.js?v=5", {
         scope: "./",
         updateViaCache: "none"
       });
