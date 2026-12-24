@@ -54,6 +54,12 @@ jobs:
               raise SystemExit("Missing security migration safeguards: " + ", ".join(missing))
           if "using (true)" in migration:
               raise SystemExit("Unsafe unrestricted RLS policy found in new migration")
+          import re
+          public_functions = re.findall(r"create or replace function public\\.[\\s\\S]*?\\$\\$;", migration)
+          if any("security definer" in fn.lower() for fn in public_functions):
+              raise SystemExit("A SECURITY DEFINER function must not be exposed directly in public")
+          if "private.get_match_player_names_internal" not in migration:
+              raise SystemExit("Private player-name lookup is missing")
           if "get_match_player_details" not in html or "syncLocationPreference" not in html:
               raise SystemExit("Privacy-scoped participant RPC or location preference fix is missing")
           if "matchy-pwa-v2" not in pathlib.Path("service-worker.js").read_text(encoding="utf-8"):
