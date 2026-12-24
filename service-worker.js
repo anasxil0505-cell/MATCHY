@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
 
   // Cache static same-origin assets, then refresh them in the background.
   const isAppAsset = STATIC_DESTINATIONS.has(request.destination) ||
-    /\\/(manifest\\.json|icon\\.svg)$/.test(url.pathname);
+    url.pathname.endsWith("/manifest.json") || url.pathname.endsWith("/icon.svg");
   if (!isAppAsset || !url.pathname.includes("/MATCHY/")) return;
 
   event.respondWith((async () => {
